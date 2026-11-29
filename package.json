@@ -1,0 +1,15 @@
+{
+  "name": "northern-ghana-hackathon-mis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Northern Ghana Innovation Hackathon 2026 - Cloud Selection & Attendance Management System",
+  "scripts": {
+    "install:all": "cd client && npm install && cd ../server && npm install",
+    "build": "cd client && npm run build",
+    "start": "node server/index.js",
+    "dev:server": "cd server && node --watch index.js",
+    "dev:client": "cd client && npm run dev"
+  },
+  "keywords": ["hackathon", "mis", "attendance", "selection-system"]
+}

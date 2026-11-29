@@ -1,0 +1,20 @@
+# Dependencies
+node_modules
+client/node_modules
+server/node_modules
+
+# Build artifacts
+dist
+client/dist
+.vite
+
+# Environment variables & Local logs
+.env
+.env.local
+server/.env
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Server runtime database files (optional - comment out if you want initial db in git)
+server/data/*.tmp

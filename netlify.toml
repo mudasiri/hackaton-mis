@@ -1,0 +1,27 @@
+# Netlify Configuration File
+# Northern Ghana Innovation Hackathon 2026 - MIS
+
+[build]
+  # Build the React frontend
+  command = "npm run build"
+  # Directory that contains the built static files
+  publish = "client/dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Single Page Application (SPA) redirect rule
+# Ensures client-side routing works without 404s on page refresh
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Optional: If you deploy your backend on Render/Railway, you can route /api requests
+# through Netlify to avoid cross-origin (CORS) concerns.
+# Uncomment and replace with your backend URL:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://your-backend.onrender.com/api/:splat"
+#   status = 200
+#   force = true

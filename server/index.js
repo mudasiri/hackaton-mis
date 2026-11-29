@@ -255,14 +255,44 @@ app.post('/api/checkins/reset', (req, res) => {
   res.json({ success: true, day: day || 'all', result, version: db.getVersion() });
 });
 
-// Reset entire database to default Google Form seed dataset
+// Clear entire database to 0 applicants, empty check-ins, and clear import history
+app.post('/api/clear', (req, res) => {
+  const cleared = db.clearAll();
+  console.log(`[Server] Database wiped clean to 0 applications. New version: ${cleared.version}`);
+  res.json({
+    success: true,
+    message: 'Database cleared to 0 applicants',
+    version: cleared.version,
+    applicantsCount: 0
+  });
+});
+
+// Reset database to default Google Form seed dataset or clear
 app.post('/api/reset', (req, res) => {
+  const { clear, mode } = req.body || {};
+  if (clear || mode === 'empty' || mode === 'clear') {
+    const cleared = db.clearAll();
+    console.log(`[Server] Database wiped clean to 0 applications. New version: ${cleared.version}`);
+    return res.json({
+      success: true,
+      message: 'Database cleared to 0 applicants',
+      version: cleared.version,
+      applicantsCount: 0
+    });
+  }
+
   let seedApplicants = [];
   if (initialSeedData && Array.isArray(initialSeedData.applicants)) {
     seedApplicants = initialSeedData.applicants;
   }
   const resetDb = db.resetToDefault(seedApplicants);
-  res.json({ success: true, message: 'Database reset to default seed', version: resetDb.version });
+  console.log(`[Server] Database reset to default seed (${seedApplicants.length} applicants). New version: ${resetDb.version}`);
+  res.json({ 
+    success: true, 
+    message: `Database reset to default seed with ${seedApplicants.length} applicants`, 
+    version: resetDb.version,
+    applicantsCount: seedApplicants.length 
+  });
 });
 
 // ============================================================================

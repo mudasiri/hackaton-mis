@@ -11,7 +11,10 @@ import {
   ArrowRight,
   ShieldCheck,
   FileCheck,
-  Download
+  Download,
+  Trash2,
+  RotateCcw,
+  RefreshCw
 } from 'lucide-react';
 import { parseCSV } from '../utils/csvParser';
 import { parseRowToApplicant, diffImportData } from '../utils/importer';
@@ -19,7 +22,15 @@ import type { Applicant, ImportSummary } from '../types';
 import { RAW_SAMPLE_CSV } from '../data/rawCsvData';
 
 export const ImportModal: React.FC = () => {
-  const { applicants, isImportModalOpen, setIsImportModalOpen, importApplicants, importHistory } = useHackathon();
+  const { 
+    applicants, 
+    isImportModalOpen, 
+    setIsImportModalOpen, 
+    importApplicants, 
+    importHistory,
+    clearAllData,
+    resetToSampleData 
+  } = useHackathon();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string>('');
@@ -32,6 +43,37 @@ export const ImportModal: React.FC = () => {
   const [updateExisting, setUpdateExisting] = useState<boolean>(false);
   const [importResultSummary, setImportResultSummary] = useState<ImportSummary | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<'preview' | 'history'>('preview');
+
+  const [isConfirmingClear, setIsConfirmingClear] = useState<boolean>(false);
+  const [isClearing, setIsClearing] = useState<boolean>(false);
+  const [clearNotification, setClearNotification] = useState<string | null>(null);
+
+  const handleConfirmClearAll = async () => {
+    setIsClearing(true);
+    try {
+      await clearAllData();
+      setIsConfirmingClear(false);
+      setDiffResult(null);
+      setParsedIncoming([]);
+      setImportResultSummary(null);
+      setClearNotification('Database successfully reset to 0 applications. You can now upload your fresh Excel file below.');
+    } finally {
+      setIsClearing(false);
+    }
+  };
+
+  const handleRestoreSample = async () => {
+    setIsClearing(true);
+    try {
+      await resetToSampleData();
+      setDiffResult(null);
+      setParsedIncoming([]);
+      setImportResultSummary(null);
+      setClearNotification('Default sample dataset (53 applicants) restored successfully.');
+    } finally {
+      setIsClearing(false);
+    }
+  };
 
   if (!isImportModalOpen) return null;
 
@@ -138,6 +180,119 @@ export const ImportModal: React.FC = () => {
         <div className="modal-body p-6 space-y-6">
           {activeSubTab === 'preview' && (
             <>
+              {/* Database State & Clean Slate Reset Bar */}
+              <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm border shrink-0 ${
+                      applicants.length === 0
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                        : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400'
+                    }`}>
+                      {applicants.length}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white uppercase tracking-wider">Database Status:</span>
+                        {applicants.length === 0 ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            Clean Slate Ready (0 Applications)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            {applicants.length} Registered Applications Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {applicants.length === 0 
+                          ? "Database is completely empty. Upload your fresh Excel file below to initialize the system."
+                          : "Want to start fresh? Reset the database to 0 to wipe demo records before uploading your official spreadsheet."}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                    {applicants.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsConfirmingClear(true);
+                          setClearNotification(null);
+                        }}
+                        disabled={isClearing}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        title="Reset everything to 0 applications to upload fresh Excel"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Reset Everything to 0
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleRestoreSample}
+                      disabled={isClearing}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      title="Restore original 53 demo applicants"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {applicants.length === 0 ? 'Load Demo Seed (53)' : 'Reset to Sample'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Inline confirmation alert */}
+                {isConfirmingClear && (
+                  <div className="mt-4 p-4 bg-rose-950/40 border border-rose-800/80 rounded-xl space-y-3">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                      <div className="text-xs text-rose-200">
+                        <p className="font-bold text-sm text-white">Confirm Complete Database Wipe</p>
+                        <p className="mt-1 text-slate-300">
+                          Are you sure you want to reset the database to <strong>0 applications</strong>? This will permanently delete all {applicants.length} current applicants, custom-assembled teams, and check-ins from both your browser and the cloud server on Render so you can upload a fresh Excel file.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsConfirmingClear(false)}
+                        className="px-3 py-1.5 text-xs text-slate-300 hover:text-white bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleConfirmClearAll}
+                        disabled={isClearing}
+                        className="px-3.5 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-lg shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {isClearing ? (
+                          <>
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            Wiping Database to 0...
+                          </>
+                        ) : (
+                          <>
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Yes, Reset Everything to 0
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Success notification */}
+                {clearNotification && (
+                  <div className="mt-3 p-3 bg-emerald-950/40 border border-emerald-800/60 rounded-xl flex items-center gap-2 text-xs text-emerald-300">
+                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{clearNotification}</span>
+                  </div>
+                )}
+              </div>
+
               {/* Drag & Drop Zone */}
               {!diffResult && !importResultSummary && (
                 <div 

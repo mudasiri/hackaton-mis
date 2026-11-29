@@ -237,6 +237,18 @@ export const db = {
     return inMemoryDb.checkInMap;
   },
 
+  clearAll() {
+    inMemoryDb = {
+      applicants: [],
+      checkInMap: { day1: {}, day2: {}, day3: {} },
+      importHistory: [],
+      version: (inMemoryDb.version || 0) + 1,
+      lastUpdated: new Date().toISOString()
+    };
+    persistToDisk();
+    return inMemoryDb;
+  },
+
   resetToDefault(seedApplicants) {
     inMemoryDb = {
       applicants: seedApplicants || [],

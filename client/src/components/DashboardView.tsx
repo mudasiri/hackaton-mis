@@ -78,6 +78,31 @@ export const DashboardView: React.FC = () => {
 
   return (
     <div className="dashboard-content">
+      {/* Clean Slate Alert when database has 0 applicants */}
+      {totalApps === 0 && (
+        <div className="p-4 bg-emerald-950/40 border border-emerald-800/80 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <Upload className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Database is Reset to 0 Applications</h3>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Your database is empty and waiting for your fresh Google Form spreadsheet. Click below to upload.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsImportModalOpen(true)}
+            className="btn-primary shrink-0 text-xs"
+          >
+            <Upload className="w-3.5 h-3.5 mr-1.5 inline" />
+            Upload Fresh Excel File
+          </button>
+        </div>
+      )}
+
       {/* Welcome & Quick Action Bar */}
       <div className="section-header-row">
         <div>
@@ -188,7 +213,7 @@ export const DashboardView: React.FC = () => {
               <div className="progress-bar-bg">
                 <div 
                   className="progress-bar-fill emerald" 
-                  style={{ width: `${(agTrack / totalApps) * 100}%` }}
+                  style={{ width: `${totalApps > 0 ? (agTrack / totalApps) * 100 : 0}%` }}
                 />
               </div>
             </div>
@@ -206,7 +231,7 @@ export const DashboardView: React.FC = () => {
               <div className="progress-bar-bg">
                 <div 
                   className="progress-bar-fill blue" 
-                  style={{ width: `${(finTrack / totalApps) * 100}%` }}
+                  style={{ width: `${totalApps > 0 ? (finTrack / totalApps) * 100 : 0}%` }}
                 />
               </div>
             </div>
@@ -224,7 +249,7 @@ export const DashboardView: React.FC = () => {
               <div className="progress-bar-bg">
                 <div 
                   className="progress-bar-fill purple" 
-                  style={{ width: `${(circularTrack / totalApps) * 100}%` }}
+                  style={{ width: `${totalApps > 0 ? (circularTrack / totalApps) * 100 : 0}%` }}
                 />
               </div>
             </div>
@@ -271,7 +296,7 @@ export const DashboardView: React.FC = () => {
             <div className="funnel-step">
               <div className="step-label">2. Screened Eligible</div>
               <div className="step-bar-wrap">
-                <div className="step-bar blue" style={{ width: `${(eligible / totalApps) * 100}%` }}>
+                <div className="step-bar blue" style={{ width: `${totalApps > 0 ? (eligible / totalApps) * 100 : 0}%` }}>
                   <span>{eligible} Passed Criteria</span>
                 </div>
               </div>
@@ -280,7 +305,7 @@ export const DashboardView: React.FC = () => {
             <div className="funnel-step">
               <div className="step-label">3. Shortlisted for Bootcamp</div>
               <div className="step-bar-wrap">
-                <div className="step-bar gold" style={{ width: `${Math.max(15, (shortlisted / totalApps) * 100)}%` }}>
+                <div className="step-bar gold" style={{ width: `${totalApps > 0 ? Math.max(15, (shortlisted / totalApps) * 100) : 0}%` }}>
                   <span>{shortlisted} Shortlisted</span>
                 </div>
               </div>
@@ -289,7 +314,7 @@ export const DashboardView: React.FC = () => {
             <div className="funnel-step">
               <div className="step-label">4. Selected Finalists</div>
               <div className="step-bar-wrap">
-                <div className="step-bar green" style={{ width: `${Math.max(12, (selected / totalApps) * 100)}%` }}>
+                <div className="step-bar green" style={{ width: `${totalApps > 0 ? Math.max(12, (selected / totalApps) * 100) : 0}%` }}>
                   <span>{selected} Finalists</span>
                 </div>
               </div>
@@ -298,7 +323,7 @@ export const DashboardView: React.FC = () => {
             <div className="funnel-step">
               <div className="step-label">Waitlisted / In Review</div>
               <div className="step-bar-wrap">
-                <div className="step-bar slate" style={{ width: `${Math.max(10, (waitlisted / totalApps) * 100)}%` }}>
+                <div className="step-bar slate" style={{ width: `${totalApps > 0 ? Math.max(10, (waitlisted / totalApps) * 100) : 0}%` }}>
                   <span>{waitlisted} Waitlisted</span>
                 </div>
               </div>
@@ -329,7 +354,7 @@ export const DashboardView: React.FC = () => {
                 <div className="progress-bar-bg h-1.5">
                   <div 
                     className="progress-bar-fill amber" 
-                    style={{ width: `${(count / totalApps) * 100}%` }}
+                    style={{ width: `${totalApps > 0 ? (count / totalApps) * 100 : 0}%` }}
                   />
                 </div>
               </div>

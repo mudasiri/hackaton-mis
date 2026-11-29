@@ -22,13 +22,24 @@ import {
   Building,
   HeartHandshake,
   LayoutGrid,
-  List
+  List,
+  Upload,
+  Trash2,
+  RotateCcw
 } from 'lucide-react';
 import type { ApplicationStatus, Applicant } from '../types';
 import { exportApplicantsToExcel, exportSelectedParticipantsToExcel } from '../utils/exporter';
 
 export const ApplicantsView: React.FC = () => {
-  const { applicants, setSelectedApplicantId, updateStatus, batchUpdateStatus, openCreateTeamWithIndividuals } = useHackathon();
+  const { 
+    applicants, 
+    setSelectedApplicantId, 
+    updateStatus, 
+    batchUpdateStatus, 
+    openCreateTeamWithIndividuals,
+    setIsImportModalOpen,
+    resetToSampleData 
+  } = useHackathon();
 
   // Filters state
   const [searchQuery, setSearchQuery] = useState('');
@@ -164,15 +175,25 @@ export const ApplicantsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setIsImportModalOpen(true)}
+            className="btn-primary"
+            title="Import Excel or CSV spreadsheet, or wipe to 0 applications"
+          >
+            <Upload className="w-4 h-4 mr-1.5 inline" />
+            {applicants.length === 0 ? 'Upload Excel Spreadsheet' : 'Import Excel / Reset'}
+          </button>
+
           <button
             type="button"
             onClick={() => openCreateTeamWithIndividuals(selectedIndividualIds)}
-            className="btn-primary"
+            className="btn-secondary"
             title="Assemble individual candidates into a new team and select them"
           >
             <UserPlus className="w-4 h-4 mr-1.5 inline" />
-            Assemble Team from Individuals
+            Assemble Team
             {selectedIndividualIds.length > 0 && ` (${selectedIndividualIds.length})`}
           </button>
 
@@ -183,7 +204,7 @@ export const ApplicantsView: React.FC = () => {
             title="Export all selected participants (finalists) with assigned team details into Excel"
           >
             <Users className="w-4 h-4 mr-1.5 inline" />
-            Export Selected Participants
+            Export Selected
           </button>
 
           <button
@@ -419,10 +440,42 @@ export const ApplicantsView: React.FC = () => {
           <tbody>
             {filteredApplicants.length === 0 ? (
               <tr>
-                <td colSpan={8} className="empty-state-cell">
-                  <AlertCircle className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                  <p className="text-slate-300 font-medium">No applicants found matching this filter.</p>
-                  <p className="text-xs text-slate-500">Try loosening your search terms or filter criteria.</p>
+                <td colSpan={8} className="empty-state-cell py-12">
+                  {applicants.length === 0 ? (
+                    <div className="max-w-md mx-auto text-center space-y-3 py-4">
+                      <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto">
+                        <Upload className="w-7 h-7" />
+                      </div>
+                      <h3 className="text-base font-bold text-white">Database is Reset to 0 Applications</h3>
+                      <p className="text-xs text-slate-400">
+                        You have a clean slate ready for your official hackathon data. Upload your Google Form Excel (.xlsx) or CSV file now.
+                      </p>
+                      <div className="flex justify-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsImportModalOpen(true)}
+                          className="btn-primary"
+                        >
+                          <Upload className="w-4 h-4 mr-1.5 inline" />
+                          Upload Fresh Excel / CSV
+                        </button>
+                        <button
+                          type="button"
+                          onClick={resetToSampleData}
+                          className="btn-secondary text-xs"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5 mr-1 inline" />
+                          Load Demo Sample
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <AlertCircle className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                      <p className="text-slate-300 font-medium">No applicants found matching this filter.</p>
+                      <p className="text-xs text-slate-500">Try loosening your search terms or filter criteria.</p>
+                    </>
+                  )}
                 </td>
               </tr>
             ) : (
@@ -652,10 +705,42 @@ export const ApplicantsView: React.FC = () => {
     ) : (
       <div className="applicant-cards-grid">
         {filteredApplicants.length === 0 ? (
-          <div className="content-card empty-state-card col-span-full text-center py-8">
-            <AlertCircle className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-            <p className="text-slate-300 font-medium">No applicants found matching this filter.</p>
-            <p className="text-xs text-slate-500">Try loosening your search terms or filter criteria.</p>
+          <div className="content-card empty-state-card col-span-full text-center py-12">
+            {applicants.length === 0 ? (
+              <div className="max-w-md mx-auto text-center space-y-3 p-6 bg-slate-900 border border-slate-800 rounded-2xl">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto">
+                  <Upload className="w-7 h-7" />
+                </div>
+                <h3 className="text-base font-bold text-white">Database is Reset to 0 Applications</h3>
+                <p className="text-xs text-slate-400">
+                  Ready for your official dataset. Click below to upload your fresh Google Form responses spreadsheet.
+                </p>
+                <div className="flex justify-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsImportModalOpen(true)}
+                    className="btn-primary"
+                  >
+                    <Upload className="w-4 h-4 mr-1.5 inline" />
+                    Upload Fresh Excel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetToSampleData}
+                    className="btn-secondary text-xs"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 mr-1 inline" />
+                    Load Demo Sample
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <AlertCircle className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                <p className="text-slate-300 font-medium">No applicants found matching this filter.</p>
+                <p className="text-xs text-slate-500">Try loosening your search terms or filter criteria.</p>
+              </>
+            )}
           </div>
         ) : (
           filteredApplicants.map((app) => {

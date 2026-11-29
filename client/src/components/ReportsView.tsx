@@ -21,6 +21,7 @@ export const ReportsView: React.FC = () => {
   const { applicants } = useHackathon();
 
   const totalApps = applicants.length;
+  const calcPct = (count: number) => totalApps > 0 ? Math.round((count / totalApps) * 100) : 0;
   const individuals = applicants.filter(a => a.applyType === 'individual').length;
   const teams = applicants.filter(a => a.applyType === 'team').length;
   const totalParticipants = applicants.reduce((acc, a) => acc + (a.memberCount || a.members?.length || 1), 0);
@@ -202,7 +203,7 @@ export const ReportsView: React.FC = () => {
             <strong className="text-emerald-400 font-bold">{totalParticipants} youth innovators and aspiring entrepreneurs</strong>{' '}
             across the 5 northern regions (Northern, Upper East, Upper West, Savannah, and North East) and partner technical universities.
             A strong gender-inclusive representation was achieved, with{' '}
-            <strong className="text-pink-400 font-bold">{Math.round((femaleInclusionTeams / totalApps) * 100)}% of applications</strong>{' '}
+            <strong className="text-pink-400 font-bold">{calcPct(femaleInclusionTeams)}% of applications</strong>{' '}
             featuring female team members or direct female leadership.
           </p>
 
@@ -290,14 +291,14 @@ export const ReportsView: React.FC = () => {
                 <td className="font-semibold text-slate-200">2. Screened Eligible Candidates</td>
                 <td className="text-center font-bold text-blue-400">{eligible} dossiers</td>
                 <td className="text-center font-bold text-blue-400">{eligibleHeadcount} participants</td>
-                <td className="text-center font-medium">{Math.round((eligible / totalApps) * 100)}%</td>
+                <td className="text-center font-medium">{calcPct(eligible)}%</td>
                 <td className="text-slate-400">Age 18+, code of conduct agreed, university enrolled</td>
               </tr>
               <tr>
                 <td className="font-semibold text-slate-200">3. Shortlisted for Skills Bootcamp</td>
                 <td className="text-center font-bold text-amber-400">{shortlisted} dossiers</td>
                 <td className="text-center font-bold text-amber-400">{shortlistedHeadcount} participants</td>
-                <td className="text-center font-medium">{Math.round((shortlisted / totalApps) * 100)}%</td>
+                <td className="text-center font-medium">{calcPct(shortlisted)}%</td>
                 <td className="text-slate-400">Passed initial scoring rubric cutoff (≥ 70 pts)</td>
               </tr>
               <tr className="bg-emerald-950/30 font-bold">
@@ -308,14 +309,14 @@ export const ReportsView: React.FC = () => {
                 <td className="text-center text-emerald-300 text-sm">
                   {totalSelectedHeadcount} participants
                 </td>
-                <td className="text-center text-emerald-300">{Math.round((selected / totalApps) * 100)}%</td>
+                <td className="text-center text-emerald-300">{calcPct(selected)}%</td>
                 <td className="text-emerald-300 font-normal">Firm finalists for in-person sprint (Planning target)</td>
               </tr>
               <tr>
                 <td className="font-medium text-slate-400">5. Waitlisted Reserve Pool</td>
                 <td className="text-center text-slate-300">{waitlisted} dossiers</td>
                 <td className="text-center text-slate-300">{waitlistedHeadcount} participants</td>
-                <td className="text-center text-slate-400">{Math.round((waitlisted / totalApps) * 100)}%</td>
+                <td className="text-center text-slate-400">{calcPct(waitlisted)}%</td>
                 <td className="text-slate-400">Eligible reserves available for vacancy backfill</td>
               </tr>
             </tbody>
@@ -332,7 +333,7 @@ export const ReportsView: React.FC = () => {
               </span>
               <div className="text-2xl font-black text-white">{agApps.length}</div>
               <p className="text-[11px] text-slate-400 mt-1">
-                {Math.round((agApps.length / totalApps) * 100)}% of total • Focus on post-harvest loss, solar irrigation, biocontrol & weather alerts.
+                {calcPct(agApps.length)}% of total • Focus on post-harvest loss, solar irrigation, biocontrol & weather alerts.
               </p>
             </div>
 
@@ -342,7 +343,7 @@ export const ReportsView: React.FC = () => {
               </span>
               <div className="text-2xl font-black text-white">{finApps.length}</div>
               <p className="text-[11px] text-slate-400 mt-1">
-                {Math.round((finApps.length / totalApps) * 100)}% of total • Focus on digital Susu, USSD records, MoMo credit scores, and market link apps.
+                {calcPct(finApps.length)}% of total • Focus on digital Susu, USSD records, MoMo credit scores, and market link apps.
               </p>
             </div>
 
@@ -352,7 +353,7 @@ export const ReportsView: React.FC = () => {
               </span>
               <div className="text-2xl font-black text-white">{circApps.length}</div>
               <p className="text-[11px] text-slate-400 mt-1">
-                {Math.round((circApps.length / totalApps) * 100)}% of total • Focus on agro-waste briquettes, plastic recycling, and clean cookstoves.
+                {calcPct(circApps.length)}% of total • Focus on agro-waste briquettes, plastic recycling, and clean cookstoves.
               </p>
             </div>
           </div>
@@ -365,7 +366,7 @@ export const ReportsView: React.FC = () => {
             <div className="p-3 bg-slate-900 border border-slate-800 rounded-lg text-center">
               <span className="text-[11px] text-slate-400 block">Female Inclusion</span>
               <div className="text-xl font-bold text-pink-400 mt-1">
-                {Math.round((femaleInclusionTeams / totalApps) * 100)}%
+                {calcPct(femaleInclusionTeams)}%
               </div>
               <span className="text-[10px] text-slate-500">{femaleInclusionTeams} Teams/Leads</span>
             </div>
@@ -373,7 +374,7 @@ export const ReportsView: React.FC = () => {
             <div className="p-3 bg-slate-900 border border-slate-800 rounded-lg text-center">
               <span className="text-[11px] text-slate-400 block">1st Generation Tertiary</span>
               <div className="text-xl font-bold text-emerald-400 mt-1">
-                {Math.round((firstGenTertiary / totalApps) * 100)}%
+                {calcPct(firstGenTertiary)}%
               </div>
               <span className="text-[10px] text-slate-500">{firstGenTertiary} Students</span>
             </div>
@@ -381,7 +382,7 @@ export const ReportsView: React.FC = () => {
             <div className="p-3 bg-slate-900 border border-slate-800 rounded-lg text-center">
               <span className="text-[11px] text-slate-400 block">Rural / Peri-urban</span>
               <div className="text-xl font-bold text-amber-400 mt-1">
-                {Math.round(((ruralBackground + periUrbanBackground) / totalApps) * 100)}%
+                {calcPct(ruralBackground + periUrbanBackground)}%
               </div>
               <span className="text-[10px] text-slate-500">{ruralBackground + periUrbanBackground} Candidates</span>
             </div>

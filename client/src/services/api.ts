@@ -155,6 +155,15 @@ class CloudApiService {
     }
   }
 
+  async clearAllApplications(): Promise<boolean> {
+    try {
+      const res = await this.fetchWithTimeout('/api/clear', { method: 'POST' });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   async toggleCheckIn(participantKey: string, day: string, notes?: string): Promise<boolean> {
     try {
       const res = await this.fetchWithTimeout('/api/checkins/toggle', {

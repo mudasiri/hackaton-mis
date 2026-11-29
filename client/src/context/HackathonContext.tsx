@@ -138,8 +138,8 @@ interface HackathonContextType {
   updateApplicant: (id: string, updates: Partial<Applicant>) => void;
   batchUpdateStatus: (ids: string[], status: ApplicationStatus) => void;
   importApplicants: (incoming: Applicant[], fileName: string, updateExisting: boolean) => ImportSummary;
-  resetToSampleData: () => void;
-  clearAllData: () => void;
+  resetToSampleData: () => void | Promise<void>;
+  clearAllData: () => void | Promise<void>;
   assignIndividualToTeam: (individualId: string, teamId: string) => void;
   toggleCheckIn: (participantKey: string, day: HackathonDay, notes?: string) => void;
   batchCheckInTeam: (applicantId: string, day: HackathonDay, checkedIn: boolean) => void;
@@ -617,17 +617,36 @@ export const HackathonProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return summary;
   };
 
-  const resetToSampleData = () => {
+  const resetToSampleData = async () => {
     const parsedRows = parseCSV(RAW_SAMPLE_CSV);
     const sampleApps = parsedRows.map((row, idx) => parseRowToApplicant(row, idx));
     setApplicants(sampleApps);
+    setCheckInMap({ day1: {}, day2: {}, day3: {} });
+    setImportHistory([{
+      fileName: 'Google_Form_Responses_Initial.csv',
+      importDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      totalInFile: sampleApps.length,
+      newImported: sampleApps.length,
+      skippedDuplicates: 0,
+      disqualifiedOrFlagged: 2,
+      duplicatesList: []
+    }]);
+    setSelectedApplicantId(null);
     localStorage.removeItem(STORAGE_KEY);
-    cloudApi.resetToSampleData().catch(() => {});
+    localStorage.removeItem('ng_hackathon_checkins_2026');
+    localStorage.removeItem('ng_hackathon_imports_2026');
+    await cloudApi.resetToSampleData().catch(() => {});
   };
 
-  const clearAllData = () => {
+  const clearAllData = async () => {
     setApplicants([]);
+    setCheckInMap({ day1: {}, day2: {}, day3: {} });
+    setImportHistory([]);
+    setSelectedApplicantId(null);
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('ng_hackathon_checkins_2026');
+    localStorage.removeItem('ng_hackathon_imports_2026');
+    await cloudApi.clearAllApplications().catch(() => {});
   };
 
   return (

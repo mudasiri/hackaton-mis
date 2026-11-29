@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Northern Ghana Innovation Hackathon 2026 - Cloud Selection & Attendance Management System",
   "scripts": {
-    "install:all": "cd client && npm install && cd ../server && npm install",
-    "build": "cd client && npm install && npm run build && cd ../server && npm install",
+    "install:all": "cd client && npm install --include=dev && cd ../server && npm install",
+    "build": "cd client && npm install --include=dev && npm run build && cd ../server && npm install",
     "start": "node server/index.js",
     "dev:server": "cd server && node --watch index.js",
     "dev:client": "cd client && npm run dev"
